@@ -22,6 +22,7 @@ import {
 } from "@/lib/services/pending-uploads";
 import {
   createStorageService,
+  getUploadFileLimit,
   supportsDirectUploads,
   type StorageService,
 } from "@/lib/services/storage";
@@ -150,6 +151,9 @@ async function readFormRequest(
   if (!(uploadedFile instanceof File)) {
     return invalidRequest("A PDF file is required.");
   }
+
+  const fileLimit = getUploadFileLimit();
+  if (uploadedFile.size > fileLimit) return NextResponse.json({ error: `This file exceeds the ${fileLimit / (1024 * 1024)} MB limit.` }, { status: 413 });
 
   return {
     cleanUp: async () => undefined,

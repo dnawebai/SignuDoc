@@ -1,9 +1,10 @@
 import { type EnvSource } from "../../utils/env.ts";
+import { MAX_UPLOAD_SIZE_BYTES } from "../../types/domain.ts";
 
 // Which storage the app uses. Kept free of the drivers themselves so the
 // request proxy can ask without loading them.
 
-export type StorageDriver = "blob" | "local";
+export type StorageDriver = "blob" | "local" | "neon";
 
 /** True when a Vercel Blob store is connected to the project. */
 export function hasBlobCredentials(env: EnvSource = process.env): boolean {
@@ -25,13 +26,13 @@ export function resolveStorageDriver(
 ): StorageDriver {
   const configuredDriver = env.STORAGE_DRIVER?.trim().toLowerCase();
 
-  if (configuredDriver === "blob" || configuredDriver === "local") {
+  if (configuredDriver === "blob" || configuredDriver === "local" || configuredDriver === "neon") {
     return configuredDriver;
   }
 
   if (configuredDriver) {
     throw new Error(
-      `Unknown STORAGE_DRIVER "${configuredDriver}". Use "blob" or "local", or leave it unset.`,
+      `Unknown STORAGE_DRIVER "${configuredDriver}". Use "blob", "local" or "neon", or leave it unset.`,
     );
   }
 
@@ -45,4 +46,9 @@ export function resolveStorageDriver(
  */
 export function supportsDirectUploads(env: EnvSource = process.env): boolean {
   return resolveStorageDriver(env) === "blob";
+}
+
+/** Neon uses the server upload path; leave room for multipart framing on Vercel. */
+export function getUploadFileLimit(env: EnvSource = process.env): number {
+  return env.VERCEL === "1" && resolveStorageDriver(env) === "neon" ? 4 * 1024 * 1024 : MAX_UPLOAD_SIZE_BYTES;
 }

@@ -1,6 +1,7 @@
 import { type EnvSource } from "../utils/env.ts";
 import { createBlobStorageService } from "./storage/blob.ts";
 import { resolveStorageDriver } from "./storage/driver.ts";
+import { createNeonStorageService } from "./storage/neon.ts";
 import { createLocalStorageService } from "./storage/local.ts";
 import { type StorageService } from "./storage/types.ts";
 
@@ -14,6 +15,7 @@ export {
 } from "./storage/types.ts";
 
 export {
+  getUploadFileLimit,
   hasBlobCredentials,
   resolveStorageDriver,
   supportsDirectUploads,
@@ -49,6 +51,8 @@ export function createStorageService({
   switch (resolveStorageDriver(env)) {
     case "blob":
       return createBlobStorageService({ env });
+    case "neon":
+      return createNeonStorageService({ env });
     case "local":
       return createLocalStorageService({ env });
   }
