@@ -1,6 +1,6 @@
 import { UploadShell } from "@/components/envelopes/upload-shell";
 import { getAuthSession } from "@/lib/auth/server";
-import { supportsDirectUploads } from "@/lib/services/storage";
+import { getUploadFileLimit, supportsDirectUploads } from "@/lib/services/storage";
 import { buildPendingUploadPrefix } from "@/lib/services/storage-keys";
 
 export default async function NewEnvelopePage() {
@@ -10,6 +10,7 @@ export default async function NewEnvelopePage() {
 
   return (
     <UploadShell
+      maxFileSizeBytes={getUploadFileLimit()}
       directUploadPrefix={
         session ? buildPendingUploadPrefix(session.user.id) : null
       }

@@ -23,8 +23,7 @@ import {
   discardPendingUpload,
   readPendingUpload,
 } from "@/lib/services/pending-uploads";
-import { createStorageService } from "@/lib/services/storage";
-import { MAX_UPLOAD_SIZE_BYTES } from "@/lib/types/domain";
+import { createStorageService, getUploadFileLimit } from "@/lib/services/storage";
 
 // GET lists the key's envelopes, newest first. POST creates one from a PDF
 // with its signers and fields, and sends it too if asked. See docs/api.md.
@@ -83,7 +82,7 @@ export async function POST(request: Request) {
       // never held whole.
       const raw = await readBodyWithin(
         request,
-        isMultipart ? MAX_UPLOAD_SIZE_BYTES + 256 * 1024 : MAX_JSON_BODY_BYTES,
+        isMultipart ? getUploadFileLimit() + 256 * 1024 : MAX_JSON_BODY_BYTES,
       );
 
       if (!raw) {
@@ -114,6 +113,7 @@ export async function POST(request: Request) {
           );
         }
 
+        if (file.size > getUploadFileLimit()) return bodyTooLarge();
         data = parseJson(json);
         const fileBytes = new Uint8Array(await file.arrayBuffer());
 

@@ -4,6 +4,7 @@ export default defineConfig({
   // Declare your Neon services here
   preview: {
     realtime: true,
+    buckets: { "iquash-sign-private": {} },
   },
   auth: true,
   aiGateway: true,

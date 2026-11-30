@@ -18,3 +18,11 @@ The generated neon.ts is a preparation policy. The hello function is only a non-
 - Existing private file storage, email delivery, stable authentication secret, and protected first-run administrator setup remain required.
 
 After authentication and provisioning, install locked dependencies with npm ci, run npm run build, start the app, and verify actual service calls and the existing signing flow with synthetic fixtures. Report failed and skipped checks separately. Never publish env files, keys, signed test URLs or user data. No agreement dispatch, payment, ownership issuance or production auth migration is authorized by this preparation change.
+
+## Private signing storage
+
+The opt-in `neon` storage driver uses the dedicated private bucket declared in neon.ts, via the Neon branch's S3-compatible HTTPS endpoint. The application retains its ownership and signer access checks; the server alone holds storage credentials. Conditional `If-None-Match: *` writes preserve the winning evidence object without a read/write race.
+
+Production configuration requires STORAGE_DRIVER=neon and the five IQUASH_NEON_STORAGE_* variables in .env.example. Use dedicated branch storage credentials, never the management API key. Confirm the bucket is private and verify upload, read, overwrite rejection, streaming, deletion, and anonymous access denial.
+
+**Cutover limitation:** the Neon driver currently uses server-proxied uploads. Vercel source PDF uploads are capped at 4 MiB; existing Blob/direct-upload and local flows are unchanged. The Blob-specific independent backup job does not cover this driver. Keep the service protected until authorized end-to-end upload/signing/download tests, direct upload requirements, and an independent backup/restore plan have been verified.
